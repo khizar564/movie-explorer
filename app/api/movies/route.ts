@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.json(
         { error: "TMDB API token is missing" },
-        { status: 500 },
+        { status: 500 }
       );
     }
 
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     // Search movies
     if (search) {
       url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(
-        search,
+        search
       )}&language=en-US&page=1`;
     }
 
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
       if (!genreId) {
         return NextResponse.json(
           { error: "Invalid category" },
-          { status: 400 },
+          { status: 400 }
         );
       }
 
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
           status: response.status,
           details: responseText,
         },
-        { status: response.status },
+        { status: response.status }
       );
     }
 
@@ -87,9 +87,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error: "Something went wrong",
-        details: error instanceof Error ? error.message : String(error),
+        details:
+          error instanceof Error ? error.message : String(error),
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
