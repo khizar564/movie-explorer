@@ -5,6 +5,8 @@ export async function GET(request: NextRequest) {
     const token = process.env.TMDB_API_TOKEN;
 
     if (!token) {
+      console.error("TMDB_API_TOKEN is missing");
+
       return NextResponse.json(
         { error: "TMDB API token is missing" },
         { status: 500 },
@@ -51,6 +53,8 @@ export async function GET(request: NextRequest) {
         "https://api.themoviedb.org/3/movie/popular?language=en-US&page=1";
     }
 
+    console.log("TMDB Request:", url);
+
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -58,21 +62,33 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    const responseText = await response.text();
+
+    console.log("TMDB Status:", response.status);
+    console.log("TMDB Response:", responseText);
+
     if (!response.ok) {
       return NextResponse.json(
-        { error: "Failed to fetch movies from TMDB" },
+        {
+          error: "TMDB request failed",
+          status: response.status,
+          details: responseText,
+        },
         { status: response.status },
       );
     }
 
-    const data = await response.json();
+    const data = JSON.parse(responseText);
 
     return NextResponse.json(data);
   } catch (error) {
     console.error("TMDB Error:", error);
 
     return NextResponse.json(
-      { error: "Something went wrong" },
+      {
+        error: "Something went wrong",
+        details: error instanceof Error ? error.message : String(error),
+      },
       { status: 500 },
     );
   }
